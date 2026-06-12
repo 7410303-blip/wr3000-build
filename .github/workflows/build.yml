@@ -1,0 +1,32 @@
+name: Build WR3000
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packages
+        run: |
+          sudo apt update
+          sudo apt install -y zstd
+
+      - name: Download ImageBuilder
+        run: |
+          wget https://downloads.immortalwrt.org/releases/24.10.6/targets/mediatek/filogic/immortalwrt-imagebuilder-24.10.6-mediatek-filogic.Linux-x86_64.tar.zst
+          tar --zstd -xf immortalwrt-imagebuilder-24.10.6-mediatek-filogic.Linux-x86_64.tar.zst
+
+      - name: Build firmware
+        run: |
+          cd immortalwrt-imagebuilder-24.10.6-mediatek-filogic
+          make image PROFILE="cudy_wr3000-v1"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: immortalwrt-imagebuilder-24.10.6-mediatek-filogic/bin/targets/mediatek/filogic/*
